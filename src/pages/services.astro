@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import services from '../data/services.json';
+---
+
+<BaseLayout title="Services" description="Academic service and conference reviewing by Phuong Huu Vu Tran.">
+  <div class="page">
+    <header class="page-header">
+      <p class="eyebrow">Academic Service</p>
+      <h1>Services</h1>
+      <p class="lede">Conference reviewing and contributions to the research community.</p>
+    </header>
+    <section aria-labelledby="reviewing-heading">
+      <h2 id="reviewing-heading">Reviewing</h2>
+      {services.map((service) => (
+        <article class="service-row">
+          <span class="service-year">{service.year}</span>
+          <div>
+            <div class="service-meta">
+              <span class="service-role">{service.role}</span>
+              <span class="service-track">{service.track}</span>
+              <a class="service-ranking" href={service.ranking_url} target="_blank" rel="noopener" title={`${service.ranking_source}: conference rank ${service.ranking}`}>{service.ranking_source} · {service.ranking}</a>
+            </div>
+            <h3><a href={service.url} target="_blank" rel="noopener">{service.acronym} {service.year}</a></h3>
+            <p class="muted">{service.venue}</p>
+          </div>
+        </article>
+      ))}
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  h2 { font-size: 1.6rem; margin-bottom: 1.5rem; }
+  .service-row { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 1.5rem; padding: 1.5rem 0; border-block: 1px solid var(--border); }
+  .service-year { color: var(--accent); font-size: .85rem; font-weight: 650; padding-top: .2rem; }
+  .service-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-bottom: .8rem; }
+  .service-role, .service-track, .service-ranking { font-size: .76rem; line-height: 1.5; padding: .15rem .6rem; border: 1px solid var(--border-strong); border-radius: 3px; font-weight: 650; text-decoration: none; }
+  .service-role { color: var(--accent); background: var(--accent-soft); }
+  .service-track { color: var(--text-muted); }
+  .service-ranking { color: var(--success); background: color-mix(in srgb, var(--success) 10%, transparent); border-color: color-mix(in srgb, var(--success) 40%, transparent); }
+  h3 { font-size: 1.4rem; margin-bottom: .35rem; }
+  @media (max-width: 620px) { .service-row { grid-template-columns: 1fr; gap: .5rem; } }
+</style>

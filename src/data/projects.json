@@ -1,5 +1,28 @@
 [
   {
+    "name": "EduNote",
+    "subtitle": "Personal AI learning workspace",
+    "description": "A single-owner AI learning workspace combining document RAG, notebooks and canvas, guided learning, problem solving, research, and presentations through Presenton. Supports local and remote model providers with a Docker-based deployment.",
+    "tags": ["Document RAG", "AI Learning", "Docker"],
+    "links": {
+      "github": "https://github.com/BongoJuniorrr/EduNote",
+      "demo": "https://edunote.thvphuong.id.vn"
+    },
+    "image": "",
+    "featured": true
+  },
+  {
+    "name": "NeuroStudio",
+    "subtitle": "Visual machine learning workspace by LAILA",
+    "description": "A local, single-user visual ML workspace by LAILA Technical Team for importing data, building models, training with scikit-learn and PyTorch, and inspecting results. Includes a visual tensor-graph builder and standalone Python export, with Windows and Linux launchers.",
+    "tags": ["Visual ML", "PyTorch", "scikit-learn"],
+    "links": {
+      "github": "https://github.com/BongoJuniorrr/NeuroStudio"
+    },
+    "image": "",
+    "featured": true
+  },
+  {
     "name": "UniChatbot",
     "subtitle": "RAG-powered university admission assistant",
     "description": "A university admission assistant with hybrid dense/sparse retrieval, reranking, semantic chunking, document ingestion, and streaming responses.",
