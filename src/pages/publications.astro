@@ -5,6 +5,7 @@ import publications from '../data/publications.json';
 
 const published = publications.filter((pub) => pub.type === 'publication');
 const manuscripts = publications.filter((pub) => pub.type === 'manuscript');
+const preprints = publications.filter((pub) => pub.type === 'preprint');
 ---
 
 <BaseLayout title="Publications" description="Academic publications and research contributions.">
@@ -12,10 +13,11 @@ const manuscripts = publications.filter((pub) => pub.type === 'manuscript');
     <header class="page-header">
       <p class="eyebrow">Research</p>
       <h1>Publications</h1>
-      <p class="lede">Accepted and published research, followed separately by work currently under review.</p>
+      <p class="lede">Accepted and published research, followed separately by preprints and work currently under review.</p>
     </header>
 
     <section class="year-group"><h2 class="year-heading"><span>Publications</span></h2>{published.map((pub) => <PublicationItem pub={pub} showYear={false} />)}</section>
+    <section class="year-group manuscripts"><h2 class="year-heading"><span>Preprints</span></h2><p class="muted manuscript-intro">Public preprints that have not been peer reviewed.</p>{preprints.map((pub) => <PublicationItem pub={pub} showYear={false} />)}</section>
     <section class="year-group manuscripts"><h2 class="year-heading"><span>Manuscripts</span></h2><p class="muted manuscript-intro">These works are under review and are not accepted publications.</p>{manuscripts.map((pub) => <PublicationItem pub={pub} showYear={false} />)}</section>
   </div>
 </BaseLayout>

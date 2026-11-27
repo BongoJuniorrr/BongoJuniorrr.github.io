@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+
+const title = "Margin-Gated Cascade Reranking: Does Per-Query Depth Selection Beat a Fixed Top-k?";
+const abstract = "Strong cross-encoder rerankers are expensive, which motivates applying them only to as many candidates as each query needs. We study a simple training-free instance of this idea, margin-gated cascade reranking (MGCR): a cheap cross-encoder scores 50 candidates, and a strong cross-encoder re-sorts a top prefix whose length is set per query by the first large gap in the cheap scores. We evaluate it on SciFact, NFCorpus, and FiQA with lexical and dense first stages. At its default setting MGCR uses 14–17× fewer strong-reranker calls than reranking all 50 candidates, with 4.5–5.0× lower modelled reranking latency. The saving does not come from per-query adaptation. In all six settings the default is equivalent to always reranking the top three (paired equivalence within ±0.01 nDCG@10); reassigning MGCR's prefix lengths to random queries changes nDCG@10 by less than 0.007, with none of 24 tests significant after multiple-comparison correction; and at matched call budgets MGCR is never detectably better than fixed top-k. On FiQA, where full strong reranking helps clearly, the default MGCR loses 0.021–0.035 nDCG@10 against it. Finally, skipping the cheap reranker and applying the strong one directly to the first-stage top-10, at similar latency, is worse than MGCR on two of three BM25 settings but better on FiQA with dense retrieval. We conclude that cheap-score margins are too weak a signal for choosing reranking depth in this setup, and that shuffled-depth and direct-reranking controls are needed before crediting savings to an adaptive gate.";
+const bibtex = "@misc{tran2026mgcr,\n  author       = {Tran, Phuong Huu Vu},\n  title        = {{Margin-Gated Cascade Reranking: Does Per-Query Depth Selection Beat a Fixed Top-$k$?}},\n  year         = {2026},\n  month        = nov,\n  howpublished = {\\url{https://thvphuong.id.vn/papers/mgcr/}},\n  note         = {Preprint}\n}";
+const url = (path: string) => new URL(path, Astro.site).href;
+---
+
+<BaseLayout title={title} description="Preprint: does per-query reranking depth selection beat a fixed top-k?">
+  <Fragment slot="head">
+    <meta name="citation_title" content={title} />
+    <meta name="citation_author" content="Tran, Phuong Huu Vu" />
+    <meta name="citation_author_institution" content="Vietnamese-German University" />
+    <meta name="citation_publication_date" content="2026/11/28" />
+    <meta name="citation_online_date" content="2026/11/28" />
+    <meta name="citation_pdf_url" content={url('/papers/mgcr/mgcr-preprint.pdf')} />
+    <meta name="citation_abstract_html_url" content={url('/papers/mgcr/')} />
+  </Fragment>
+
+  <div class="container">
+    <header class="page-header">
+      <p class="eyebrow">Preprint · November 28, 2026 · not peer reviewed</p>
+      <h1 class="paper-title">{title}</h1>
+      <p class="lede"><strong>Phuong Huu Vu Tran</strong> · Vietnamese-German University</p>
+      <p class="paper-links">
+        <a class="badge-link" href="/papers/mgcr/mgcr-preprint.pdf"><Icon name="pdf" size={13} /> PDF</a>
+        <a class="badge-link" href="/papers/mgcr/mgcr-ancillary.zip"><Icon name="code" size={13} /> Code and scores (ZIP)</a>
+        <a class="badge-link" href="/papers/mgcr/mgcr.bib"><Icon name="book" size={13} /> BibTeX</a>
+      </p>
+    </header>
+
+    <section class="paper-section">
+      <h2>Abstract</h2>
+      <p>{abstract}</p>
+    </section>
+
+    <section class="paper-section">
+      <h2>Cite</h2>
+      <pre><code>{bibtex}</code></pre>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .paper-title { font-size: clamp(1.8rem, 4vw, 2.8rem) !important; line-height: 1.2; }
+  .paper-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.2rem; }
+  .paper-section { margin-bottom: 2.4rem; }
+  .paper-section h2 { font-size: 1.35rem; margin-bottom: .7rem; }
+  pre { overflow-x: auto; padding: 1rem; font-size: .82rem; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 6px; }
+</style>
