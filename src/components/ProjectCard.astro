@@ -7,14 +7,12 @@ interface Props {
     description: string;
     tags?: string[];
     links?: { github?: string; demo?: string };
-    image?: string;
   };
 }
 const { project } = Astro.props;
 ---
 
-<article class="card project reveal">
-  {project.image && <img class="project-img" src={project.image} alt={project.name} loading="lazy" />}
+<article class="project reveal">
   <div class="project-head">
     <span class="project-glyph"><Icon name="code" size={17} /></span>
     <div class="project-head-links">
@@ -44,13 +42,10 @@ const { project } = Astro.props;
     display: flex;
     flex-direction: column;
     gap: 0.55rem;
-  }
-  .project-img {
-    border-radius: 9px;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    margin-bottom: 0.3rem;
+    padding: 1.4rem;
+    background: var(--bg-surface);
     border: 1px solid var(--border);
+    border-radius: 12px;
   }
   .project-head {
     display: flex;

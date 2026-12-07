@@ -2,7 +2,7 @@
   "research_interests": [
     {"name":"Reliable AI","description":"Evidence verification, uncertainty calibration, and trustworthy model behavior under noisy or evolving knowledge."},
     {"name":"Multimodal Learning","description":"Vision-language models, CLIP-based retrieval, and video prediction."},
-    {"name":"Neuro-symbolic Reasoning","description":"Executable evidence and source-to-response certification for reliable reasoning."}
+    {"name":"Neuro-symbolic Reasoning","description":"Structured, checkable reasoning for reliable AI."}
   ],
   "skill_groups": [
     {"category":"Programming & ML","items":["Python","C++","PyTorch","Hugging Face Transformers"]},

@@ -1,45 +1,76 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHead from '../components/SectionHead.astro';
 import PublicationItem from '../components/PublicationItem.astro';
 import publications from '../data/publications.json';
 
-const published = publications.filter((pub) => pub.type === 'publication');
-const manuscripts = publications.filter((pub) => pub.type === 'manuscript');
-const preprints = publications.filter((pub) => pub.type === 'preprint');
+const groups = [
+  { type: 'publication', title: 'Publications', filter: 'Published', intro: '' },
+  { type: 'preprint', title: 'Preprints', filter: 'Preprints', intro: 'Public preprints that have not been peer reviewed.' },
+  { type: 'manuscript', title: 'Manuscripts', filter: 'Under review', intro: 'These works are under review and are not accepted publications.' },
+].map((group) => ({ ...group, items: publications.filter((pub) => pub.type === group.type) }));
 ---
 
 <BaseLayout title="Publications" description="Academic publications and research contributions.">
-  <div class="container">
+  <div class="page">
     <header class="page-header">
-      <p class="eyebrow">Research</p>
       <h1>Publications</h1>
       <p class="lede">Accepted and published research, followed separately by preprints and work currently under review.</p>
     </header>
 
-    <section class="year-group"><h2 class="year-heading"><span>Publications</span></h2>{published.map((pub) => <PublicationItem pub={pub} showYear={false} />)}</section>
-    <section class="year-group manuscripts"><h2 class="year-heading"><span>Preprints</span></h2><p class="muted manuscript-intro">Public preprints that have not been peer reviewed.</p>{preprints.map((pub) => <PublicationItem pub={pub} showYear={false} />)}</section>
-    <section class="year-group manuscripts"><h2 class="year-heading"><span>Manuscripts</span></h2><p class="muted manuscript-intro">These works are under review and are not accepted publications.</p>{manuscripts.map((pub) => <PublicationItem pub={pub} showYear={false} />)}</section>
+    <div class="filters" role="group" aria-label="Filter by status" data-filters hidden>
+      <button type="button" data-filter="all" aria-pressed="true">All <span>{publications.length}</span></button>
+      {groups.map((group) => <button type="button" data-filter={group.type} aria-pressed="false">{group.filter} <span>{group.items.length}</span></button>)}
+    </div>
+
+    {groups.map((group) => (
+      <section class="group" data-group={group.type}>
+        <SectionHead title={group.title} />
+        {group.intro && <p class="muted intro">{group.intro}</p>}
+        {group.items.map((pub) => <PublicationItem pub={pub} />)}
+      </section>
+    ))}
   </div>
 </BaseLayout>
 
 <style>
-  .year-group { margin-bottom: 2.4rem; }
-  .year-heading {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    font-size: 1.35rem;
-    font-style: italic;
-    color: var(--accent);
-    margin-bottom: 0.5rem;
-    font-variant-numeric: tabular-nums;
-  }
-  .year-heading::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(to right, var(--border-strong), transparent);
-  }
-  .manuscripts { margin-top: 4rem; }
-  .manuscript-intro { margin: -0.1rem 0 1rem; font-size: .94rem; }
+  .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2.5rem; }
+  .filters[hidden] { display: none; }
+  .filters button { min-height: 2.4rem; padding: 0.3rem 1rem; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--bg-surface); color: var(--text-muted); font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 120ms var(--ease-out); }
+  .filters button:active { transform: scale(0.97); }
+  .filters button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--bg-surface); }
+  .filters span { margin-left: 0.35rem; opacity: 0.75; font-variant-numeric: tabular-nums; }
+  .group { margin-bottom: 3.5rem; }
+  .group :global(.section-head) { margin-bottom: 0.4rem; }
+  .intro { font-size: 0.94rem; }
 </style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-filters]');
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const sections = document.querySelectorAll<HTMLElement>('[data-group]');
+
+  // The choice is kept in the URL so a filtered view can be shared.
+  const show = (type: string) => {
+    if (!buttons.some((button) => button.dataset.filter === type)) type = 'all';
+    buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.filter === type)));
+    sections.forEach((section) => (section.hidden = type !== 'all' && section.dataset.group !== type));
+    const url = new URL(location.href);
+    if (type === 'all') url.searchParams.delete('show');
+    else url.searchParams.set('show', type);
+    history.replaceState(history.state, '', url);
+  };
+
+  if (bar) {
+    bar.hidden = false;
+    buttons.forEach((button) =>
+      button.addEventListener('click', () => {
+        const update = () => show(button.dataset.filter ?? 'all');
+        const animate = document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (animate) document.startViewTransition(update);
+        else update();
+      })
+    );
+    show(new URL(location.href).searchParams.get('show') ?? 'all');
+  }
+</script>

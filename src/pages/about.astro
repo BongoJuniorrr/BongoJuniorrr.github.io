@@ -8,24 +8,44 @@ import education from '../data/education.json';
 import awards from '../data/awards.json';
 import skills from '../data/skills.json';
 import { formatDate } from '../lib/utils';
+const timeline = [...experience].sort((a, b) => b.start.localeCompare(a.start));
 const languageLines = ['Vietnamese: Native', 'English: IELTS Academic 6.5 (CEFR B2)', 'German: Conversational'];
 const experienceDates = (item: { start: string; end: string | null }) =>
   item.end ? (item.end === item.start ? formatDate(item.start) : `${formatDate(item.start)} - ${formatDate(item.end)}`) : `${formatDate(item.start)} - Present`;
 ---
 <BaseLayout title="About" description="Research background and academic profile of Phuong Huu Vu Tran.">
-  <div class="container">
-    <header class="page-header"><p class="eyebrow">About</p><h1>Background</h1></header>
+  <div class="page">
+    <header class="page-header"><h1>Background</h1></header>
     <section class="about-section"><SectionHead num="01" title="Biography" /><div class="bio">{profile.bio.map((paragraph) => <p set:html={paragraph} />)}</div></section>
-    <section class="about-section"><SectionHead num="02" title="Research Experience" /><div>{experience.map((item) => <article class="row experience"><time>{experienceDates(item)}</time><div><h3>{item.role}</h3><p class="lab">{item.lab_url ? <a href={item.lab_url} target="_blank" rel="noopener"><em>{item.organization}</em></a> : <em>{item.organization}</em>}{item.institution && <span> · {item.institution}</span>}{item.lab_url && <a class="inline-icon" href={item.lab_url} target="_blank" rel="noopener" aria-label={`${item.organization} homepage`} title="Lab homepage"><Icon name="external" size={14} /></a>}</p><p class="muted supervisor-line">Supervisor: {item.supervisors.map((supervisor) => <span class="supervisor">{(supervisor.homepage || supervisor.scholar) ? <a href={supervisor.homepage || supervisor.scholar} target="_blank" rel="noopener">{supervisor.name}</a> : <span>{supervisor.name}</span>}{supervisor.scholar && <a class="inline-icon" href={supervisor.scholar} target="_blank" rel="noopener" aria-label={`${supervisor.name} on Google Scholar`} title="Google Scholar"><Icon name="scholar" size={14} /></a>}</span>)}</p>{item.bullets.length > 0 && <ul>{item.bullets.map((bullet) => <li>{bullet}</li>)}</ul>}</div></article>)}</div></section>
-    <section class="about-section"><SectionHead num="03" title="Education" /><div>{education.map((item) => <article class="row"><time>{item.years}</time><div><h3>{item.degree}</h3><p><em>{item.school}</em></p><ul class="info-lines">{item.details.map((detail) => <li>{detail}</li>)}</ul></div></article>)}</div></section>
+    <section class="about-section"><SectionHead num="02" title="Research Experience" /><div>{timeline.map((item) => <article class="row experience"><time>{experienceDates(item)}</time><div><h3>{item.role}</h3><p class="lab">{item.lab_url ? <a href={item.lab_url} target="_blank" rel="noopener"><em>{item.organization}</em></a> : <em>{item.organization}</em>}{item.institution && <span> · {item.institution}</span>}{item.lab_url && <a class="inline-icon" href={item.lab_url} target="_blank" rel="noopener" aria-label={`${item.organization} homepage`} title="Lab homepage"><Icon name="external" size={14} /></a>}</p><p class="supervisor-line"><span class="muted">Supervised by</span>{item.supervisors.map((supervisor) => <span class="supervisor">{(supervisor.homepage || supervisor.scholar) ? <a href={supervisor.homepage || supervisor.scholar} target="_blank" rel="noopener">{supervisor.name}</a> : <span>{supervisor.name}</span>}{supervisor.scholar && <a class="inline-icon" href={supervisor.scholar} target="_blank" rel="noopener" aria-label={`${supervisor.name} on Google Scholar`} title="Google Scholar"><Icon name="scholar" size={14} /></a>}</span>)}</p>{item.bullets.length > 0 && <ul>{item.bullets.map((bullet) => <li>{bullet}</li>)}</ul>}</div></article>)}</div></section>
+    <section class="about-section"><SectionHead num="03" title="Education" /><div>{education.map((item) => <article class="row"><time>{item.years}</time><div><h3>{item.degree}</h3><p><em>{item.school}</em></p><ul>{item.details.map((detail) => <li>{detail}</li>)}</ul></div></article>)}</div></section>
     <section class="about-section"><SectionHead num="04" title="Selected Awards" /><ul class="awards">{awards.map((award) => <li><time>{award.year}</time><div><strong>{award.title}</strong><p class="muted">{award.organization}</p></div></li>)}</ul></section>
     <section class="about-section"><SectionHead num="05" title="Technical Background" /><dl class="skills">{skills.skill_groups.filter((group) => group.category !== 'Languages').map((group) => <div><dt>{group.category}</dt><dd>{group.items.join(' · ')}</dd></div>)}</dl></section>
-    <section class="about-section"><SectionHead num="06" title="Languages" /><ul class="info-lines language-lines">{languageLines.map((line) => <li>{line}</li>)}</ul><p class="view-all"><a href={profile.cv} target="_blank" rel="noopener">View CV</a></p></section>
+    <section class="about-section"><SectionHead num="06" title="Languages" /><ul class="languages">{languageLines.map((line) => <li>{line}</li>)}</ul>{profile.cv && <p class="view-all"><a href={profile.cv} target="_blank" rel="noopener">View CV</a></p>}</section>
   </div>
 </BaseLayout>
 <style>
-  .about-section { padding:2.3rem 0; border-top:1px solid var(--border); } .about-section:first-of-type { border-top:0; padding-top:0; } .bio p + p { margin-top:1rem; } .row { display:grid; grid-template-columns:11.4rem 1fr; gap:1.4rem; padding:1.15rem 0; border-bottom:1px solid var(--border); } time { color:var(--accent); font-size:.8rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; white-space:nowrap; } h3 { font-size:1.2rem; } em { font-family:var(--font-serif); } .row p { margin-top:.2rem; } .lab,.supervisor-line,.supervisor { display:flex; align-items:center; flex-wrap:wrap; gap:.25rem; } .inline-icon { display:inline-flex; align-items:center; margin-left:.15rem; color:var(--text-faint); line-height:0; } .inline-icon:hover { color:var(--accent); } ul { padding-left:1.2rem; margin-top:.55rem; color:var(--text-muted); } li + li { margin-top:.3rem; } .info-lines { list-style:none; padding-left:0; } .info-lines li::before { content:'- '; color:var(--accent); } .language-lines { margin-top:0; } .awards { list-style:none; padding:0; margin:0; } .awards li { display:grid; grid-template-columns:5rem 1fr; gap:1rem; padding:.8rem 0; border-bottom:1px solid var(--border); } .awards p { margin-top:.15rem; } .skills > div { display:grid; grid-template-columns:9rem 1fr; gap:1rem; padding:.8rem 0; border-bottom:1px solid var(--border); } dt { font-family:var(--font-serif); font-weight:650; } dd { color:var(--text-muted); } @media (max-width:620px) { .row,.skills > div,.awards li { grid-template-columns:1fr; gap:.25rem; } }
-  .supervisor-line { display:block; }
-  .supervisor { display:flex; align-items:center; margin-top:.18rem; white-space:nowrap; }
-  .supervisor + .supervisor::before { content:none; }
+  .about-section { padding: 2.5rem 0; border-top: 1px solid var(--border); }
+  .about-section:first-of-type { border-top: 0; padding-top: 0; }
+  .bio { max-width: var(--measure); }
+  .bio p + p { margin-top: 1rem; }
+  .row { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr); gap: 1.5rem; padding: 1.2rem 0; border-bottom: 1px solid var(--border); }
+  time { color: var(--accent); font-size: 0.85rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+  h3 { font-size: 1.18rem; }
+  em { font-family: var(--font-serif); }
+  .row p { margin-top: 0.2rem; }
+  .lab, .supervisor-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.5rem; }
+  .supervisor-line { column-gap: 0.9rem; font-size: 0.92rem; }
+  .supervisor { display: inline-flex; align-items: center; white-space: nowrap; }
+  .inline-icon { display: inline-flex; margin-left: 0.3rem; color: var(--text-faint); }
+  .inline-icon:hover { color: var(--accent); }
+  .row ul { max-width: var(--measure); margin-top: 0.6rem; padding-left: 1.1rem; color: var(--text-muted); }
+  li + li { margin-top: 0.3rem; }
+  li::marker { color: var(--highlight); }
+  .languages { list-style: none; padding: 0; color: var(--text-muted); }
+  .awards li { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 1rem; margin: 0; padding: 0.9rem 0; border-bottom: 1px solid var(--border); }
+  .skills > div { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 1rem; padding: 0.8rem 0; border-bottom: 1px solid var(--border); }
+  dt { font-family: var(--font-serif); font-weight: 650; }
+  dd { color: var(--text-muted); }
+  @media (max-width: 620px) { .row, .skills > div, .awards li { grid-template-columns: 1fr; gap: 0.25rem; } }
 </style>

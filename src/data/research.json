@@ -2,7 +2,7 @@
   "pillars": [
     {"id":"multimodal","title":"Multimodal Learning","description":"Multimodal retrieval, vision-language models, and video prediction for systems that reason over visual and textual evidence.","related_work":["FaLCon","GeoRoute"]},
     {"id":"reliable-ai","title":"Reliable AI","description":"Evidence verification, robust retrieval, uncertainty calibration, and selective decision rules under noisy or evolving knowledge.","related_work":["LTM-RAG","CREDENCE"]},
-    {"id":"neuro-symbolic","title":"Neuro-symbolic Reasoning","description":"Executable evidence and source-to-response certification for trustworthy reasoning under changes in input formulation.","related_work":["RAVEN","LLM-INSTRUCT"]}
+    {"id":"neuro-symbolic","title":"Neuro-symbolic Reasoning","description":"Combining language models with structured, checkable reasoning steps so that conclusions can be verified.","related_work":["LLM-INSTRUCT"]}
   ],
-  "emerging_directions":["Reliable systems that remain trustworthy under noisy evidence, evolving knowledge, and changes in input formulation."]
+  "emerging_directions":["Reliable systems that remain trustworthy under noisy evidence and evolving knowledge."]
 }

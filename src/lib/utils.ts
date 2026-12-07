@@ -1,10 +1,11 @@
 import profile from '../data/profile.json';
 
-/** Render an author list, bolding the site owner's name (any variant in profile.name_variants). */
-export function formatAuthors(authors: string[]): string {
+/** Render an author list, bolding the site owner's name (any variant in profile.name_variants).
+ *  The first `equal` authors get an asterisk for equal contribution. */
+export function formatAuthors(authors: string[], equal = 0): string {
   const variants = new Set(profile.name_variants.map((v) => v.toLowerCase()));
   return authors
-    .map((a) => (variants.has(a.trim().toLowerCase()) ? `<strong>${a}</strong>` : a))
+    .map((a, i) => (variants.has(a.trim().toLowerCase()) ? `<strong>${a}</strong>` : a) + (i < equal ? '<sup>*</sup>' : ''))
     .join(', ');
 }
 

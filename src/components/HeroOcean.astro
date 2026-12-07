@@ -1,0 +1,157 @@
+---
+// Decorative hero backdrop: silk-like water lines drawn by a small WebGL shader.
+// Without WebGL the plain CSS gradient of the hero remains.
+---
+
+<canvas class="ocean" data-ocean aria-hidden="true"></canvas>
+
+<style>
+  .ocean { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 900ms var(--ease-out); }
+  .ocean:global(.is-ready) { opacity: 1; }
+</style>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-ocean]');
+  const hero = canvas?.parentElement;
+
+  const vertex = `
+    attribute vec2 position;
+    void main() { gl_Position = vec4(position, 0.0, 1.0); }
+  `;
+
+  const fragment = `
+    precision highp float;
+    uniform vec2 size;
+    uniform float time;
+    uniform vec2 pointer;
+    uniform float lift;
+
+    const int LINES = 26;
+
+    void main() {
+      vec2 uv = gl_FragCoord.xy / size;
+      float x = uv.x * size.x / max(size.y, 520.0);
+      float pixel = 1.0 / size.y;
+
+      // Full strength low down and on the right; nearly invisible behind the text.
+      float low = 1.0 - smoothstep(0.10, 0.24, uv.y);
+      float right = size.x > size.y ? smoothstep(0.48, 0.82, uv.x) : 0.0;
+      float side = mix(0.1, 1.0, max(low, right));
+      float near = exp(-pow((uv.x - pointer.x) * 5.0, 2.0)) * lift;
+
+      vec3 color = vec3(0.0);
+      float alpha = 0.0;
+
+      for (int i = 0; i < LINES; i++) {
+        float k = float(i) / float(LINES - 1);
+        float y = 0.02 + k * 0.13 + 0.18 * smoothstep(0.5, 1.0, uv.x)
+          + 0.07 * sin(x * 2.1 + time * 0.32 + k * 2.6)
+          + 0.04 * sin(x * 4.3 - time * 0.23 + k * 5.1)
+          + 0.02 * sin(x * 8.0 + time * 0.41 + k * 9.0)
+          + near * (pointer.y - 0.35) * 0.16 * (1.0 - abs(k - 0.5));
+        float d = abs(uv.y - y);
+        float line = smoothstep(pixel * 1.6, 0.0, d);
+        float glow = exp(-d * 90.0) * 0.16;
+        vec3 tint = mix(vec3(0.45, 0.78, 1.0), vec3(0.82, 1.0, 1.0), k);
+        float a = (line * (0.2 + 0.45 * k) + glow * k * 0.7) * side;
+        color += tint * a;
+        alpha += a;
+      }
+
+      // Soft light from the upper right, like sun through water.
+      float sun = exp(-distance(uv, vec2(0.82, 0.95)) * 2.6) * (0.22 + 0.04 * sin(time * 0.5));
+      color += vec3(0.55, 0.9, 1.0) * sun;
+      alpha += sun;
+
+      gl_FragColor = vec4(min(color, 1.0), min(alpha, 1.0));
+    }
+  `;
+
+  const setup = (gl: WebGLRenderingContext) => {
+    const program = gl.createProgram()!;
+    for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
+      const shader = gl.createShader(type)!;
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const position = gl.getAttribLocation(program, 'position');
+    gl.enableVertexAttribArray(position);
+    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+    return {
+      size: gl.getUniformLocation(program, 'size'),
+      time: gl.getUniformLocation(program, 'time'),
+      pointer: gl.getUniformLocation(program, 'pointer'),
+      lift: gl.getUniformLocation(program, 'lift'),
+    };
+  };
+
+  const gl = canvas?.getContext('webgl', { antialias: false, preserveDrawingBuffer: false });
+  const uniforms = gl ? setup(gl) : null;
+
+  if (canvas && hero) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = true;
+    let frame = 0;
+    let last = 0;
+    let time = 14;
+    const pointer = { x: 0.7, y: 0.4, targetX: 0.7, targetY: 0.4, lift: 0, targetLift: 0 };
+
+    const draw = () => {
+      if (!gl || !uniforms) return;
+      gl.uniform2f(uniforms.size, canvas.width, canvas.height);
+      gl.uniform1f(uniforms.time, time);
+      gl.uniform2f(uniforms.pointer, pointer.x, pointer.y);
+      gl.uniform1f(uniforms.lift, pointer.lift);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+
+    const step = (now: number) => {
+      const delta = Math.min((now - (last || now)) / 1000, 0.05);
+      last = now;
+      time += delta;
+      const ease = 1 - Math.exp(-delta * 4);
+      pointer.x += (pointer.targetX - pointer.x) * ease;
+      pointer.y += (pointer.targetY - pointer.y) * ease;
+      pointer.lift += (pointer.targetLift - pointer.lift) * ease;
+      draw();
+      frame = requestAnimationFrame(step);
+    };
+
+    // Move only while on screen, in a visible tab, and when the visitor allows motion.
+    const sync = () => {
+      cancelAnimationFrame(frame);
+      last = 0;
+      const moving = visible && !document.hidden && !still.matches;
+      hero.toggleAttribute('data-still', !moving);
+      if (moving && uniforms) frame = requestAnimationFrame(step);
+      else draw();
+    };
+
+    hero.addEventListener('pointermove', (event) => {
+      const box = hero.getBoundingClientRect();
+      pointer.targetX = (event.clientX - box.left) / box.width;
+      pointer.targetY = 1 - (event.clientY - box.top) / box.height;
+      pointer.targetLift = 1;
+    });
+    hero.addEventListener('pointerleave', () => (pointer.targetLift = 0));
+
+    new ResizeObserver(() => {
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(canvas.clientWidth * ratio);
+      canvas.height = Math.round(canvas.clientHeight * ratio);
+      gl?.viewport(0, 0, canvas.width, canvas.height);
+      draw();
+    }).observe(canvas);
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(hero);
+    document.addEventListener('visibilitychange', sync);
+    still.addEventListener('change', sync);
+    if (uniforms) canvas.classList.add('is-ready');
+    sync();
+  }
+</script>

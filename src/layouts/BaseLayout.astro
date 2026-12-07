@@ -17,14 +17,14 @@ const { title, description } = Astro.props;
     <slot name="head" />
   </head>
   <body id="top">
+    <a class="skip-link" href="#main">Skip to content</a>
     <Header />
-    <main><slot /></main>
+    <main id="main"><slot /></main>
     <Footer />
 
     <script>
-      // Theme toggle
-      document.querySelectorAll('[data-theme-toggle]').forEach((btn) =>
-        btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-theme-toggle]').forEach((button) =>
+        button.addEventListener('click', () => {
           const root = document.documentElement;
           const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
           root.dataset.theme = next;
@@ -32,6 +32,24 @@ const { title, description } = Astro.props;
         })
       );
 
+      // Reveal elements that start below the fold; anything already visible stays put.
+      if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const observer = new IntersectionObserver((entries) => {
+          entries
+            .filter((entry) => entry.isIntersecting)
+            .forEach((entry, index) => {
+              const element = entry.target as HTMLElement;
+              element.style.setProperty('--delay', `${Math.min(index, 4) * 70}ms`);
+              element.classList.remove('is-waiting');
+              observer.unobserve(element);
+            });
+        });
+        document.querySelectorAll('.reveal').forEach((element) => {
+          if (element.getBoundingClientRect().top < window.innerHeight) return;
+          element.classList.add('is-waiting');
+          observer.observe(element);
+        });
+      }
     </script>
   </body>
 </html>

@@ -5,8 +5,7 @@
     "description": "A single-owner AI learning workspace combining document RAG, notebooks and canvas, guided learning, problem solving, research, and presentations through Presenton. Supports local and remote model providers with a Docker-based deployment.",
     "tags": ["Document RAG", "AI Learning", "Docker"],
     "links": {
-      "github": "https://github.com/BongoJuniorrr/EduNote",
-      "demo": "https://edunote.thvphuong.id.vn"
+      "github": "https://github.com/BongoJuniorrr/EduNote"
     },
     "image": "",
     "featured": true

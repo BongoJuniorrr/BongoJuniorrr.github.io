@@ -7,12 +7,12 @@
   "tagline": "Computer Science Undergraduate · Reliable AI · Multimodal Learning",
   "affiliation": "Vietnamese-German University",
   "location": "Ho Chi Minh City, Vietnam",
-  "cv": "/Phuong-Tran_CV_Oct8.pdf",
+  "cv": "",
   "email": "10425032@student.vgu.edu.vn",
   "short_bio": "I research reliable AI through multimodal retrieval, evidence verification, and neuro-symbolic reasoning.",
   "bio": [
-    "I am a <b>Computer Science undergraduate</b> at <i>Vietnamese-German University</i> researching reliable AI. My work connects multimodal retrieval, evidence verification, and neuro-symbolic reasoning, with a common focus on making model outputs more trustworthy under noisy evidence, evolving knowledge, and changes in input formulation.",
-    "I have worked with <b>PAMI Lab</b>, <b>RAISE Lab</b>, <b>Dream AI Lab</b>, and <b>Transformers Lab</b> on multimodal retrieval, reliable RAG, executable verification, and legal-document RAG. I have contributed to peer-reviewed work at ICDM 2026, ArgMining/ACL 2026, and the AI City Challenge Workshop at ECCV 2026.",
+    "I am a <b>Computer Science undergraduate</b> at <i>Vietnamese-German University</i> researching reliable AI. My work connects multimodal retrieval, evidence verification, and neuro-symbolic reasoning, with a common focus on making model outputs more trustworthy under noisy evidence and evolving knowledge.",
+    "I have worked with <b>PAMI Lab</b>, <b>RAISE Lab</b>, <b>Dream AI Lab</b>, and <b>Transformers Lab</b> on multimodal retrieval, reliable RAG, and legal-document RAG. I have contributed to peer-reviewed work at ICDM 2026, ArgMining/ACL 2026, and the AI City Challenge Workshop at ECCV 2026.",
     "Reach me at <a href=\"mailto:10425032@student.vgu.edu.vn\">10425032@student.vgu.edu.vn</a>."
   ],
   "social": [

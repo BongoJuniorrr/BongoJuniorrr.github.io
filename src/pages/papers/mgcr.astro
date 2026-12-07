@@ -11,6 +11,7 @@ const url = (path: string) => new URL(path, Astro.site).href;
 <BaseLayout title={title} description="Preprint: does per-query reranking depth selection beat a fixed top-k?">
   <Fragment slot="head">
     <meta name="citation_title" content={title} />
+    <meta name="citation_arxiv_id" content="2611.38368" />
     <meta name="citation_author" content="Tran, Phuong Huu Vu" />
     <meta name="citation_author_institution" content="Vietnamese-German University" />
     <meta name="citation_publication_date" content="2026/11/28" />
@@ -19,12 +20,13 @@ const url = (path: string) => new URL(path, Astro.site).href;
     <meta name="citation_abstract_html_url" content={url('/papers/mgcr/')} />
   </Fragment>
 
-  <div class="container">
+  <div class="page">
     <header class="page-header">
-      <p class="eyebrow">Preprint · November 28, 2026 · not peer reviewed</p>
+      <p class="muted">Preprint, November 28, 2026. Not peer reviewed.</p>
       <h1 class="paper-title">{title}</h1>
       <p class="lede"><strong>Phuong Huu Vu Tran</strong> · Vietnamese-German University</p>
       <p class="paper-links">
+        <a class="badge-link" href="https://arxiv.org/abs/2611.38368v1" target="_blank" rel="noopener"><Icon name="arxiv" size={13} /> arXiv</a>
         <a class="badge-link" href="/papers/mgcr/mgcr-preprint.pdf"><Icon name="pdf" size={13} /> PDF</a>
         <a class="badge-link" href="/papers/mgcr/mgcr-ancillary.zip"><Icon name="code" size={13} /> Code and scores (ZIP)</a>
         <a class="badge-link" href="/papers/mgcr/mgcr.bib"><Icon name="book" size={13} /> BibTeX</a>
@@ -48,5 +50,5 @@ const url = (path: string) => new URL(path, Astro.site).href;
   .paper-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.2rem; }
   .paper-section { margin-bottom: 2.4rem; }
   .paper-section h2 { font-size: 1.35rem; margin-bottom: .7rem; }
-  pre { overflow-x: auto; padding: 1rem; font-size: .82rem; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 6px; }
+  .paper-section p { max-width: var(--measure); }
 </style>

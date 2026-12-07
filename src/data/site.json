@@ -3,6 +3,6 @@
   "description": "Personal research website of Phuong Huu Vu Tran, a Computer Science undergraduate researching reliable AI through multimodal retrieval, evidence verification, and neuro-symbolic reasoning.",
   "url": "https://thvphuong.id.vn",
   "keywords": "Phuong Huu Vu Tran, Tran Huu Vu Phuong, VGU, Vietnamese-German University, reliable AI, multimodal learning, multimodal retrieval, RAG, evidence verification, neuro-symbolic reasoning, academic profile",
-  "og_image": "/images/avatar.png",
+  "og_image": "/images/og.png",
   "footer_text": "© 2026 Phuong Huu Vu Tran"
 }

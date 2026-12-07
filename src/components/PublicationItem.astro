@@ -6,261 +6,130 @@ interface Props {
   pub: {
     title: string;
     authors: string[];
+    /** Number of leading authors who contributed equally. */
+    equal?: number;
     venue: string;
-    year: number;
-    status?: string;
-    note?: string;
-    image?: string;
-    links?: Record<string, string>;
-    abstract?: string;
+    short: string;
+    type: string;
+    status: string;
     role?: string;
     outcome?: string;
     ranking?: string;
     track?: string;
+    links?: Record<string, string>;
+    abstract?: string;
+    bibtex?: string;
   };
-  showYear?: boolean;
 }
-const { pub, showYear = true } = Astro.props;
+const { pub } = Astro.props;
 
-const linkIcons: Record<string, string> = {
-  paper: 'pdf',
-  pdf: 'pdf',
-  arxiv: 'arxiv',
-  code: 'code',
-  anthology: 'book',
-};
-const linkLabels: Record<string, string> = {
-  paper: 'Paper',
-  page: 'Details',
-  pdf: 'PDF',
-  arxiv: 'arXiv',
-  code: 'Code',
-  anthology: 'ACL Anthology',
-  slides: 'Slides',
-  poster: 'Poster',
-  video: 'Video',
+const linkMeta: Record<string, [icon: string, label: string]> = {
+  paper: ['pdf', 'Paper'],
+  pdf: ['pdf', 'PDF'],
+  arxiv: ['arxiv', 'arXiv'],
+  anthology: ['book', 'ACL Anthology'],
+  page: ['external', 'Details'],
 };
 const links = Object.entries(pub.links ?? {}).filter(([, url]) => url);
-const showVenueLabels = !/review|submitted|preprint/i.test(pub.status ?? '');
-const rankingKind = pub.ranking?.toLowerCase().replace('*', 'star');
-
-// Status badge styling: award-like (gold) vs under-review (amber) vs neutral
-const statusKind = pub.status
-  ? /champion|best|award|winner|1st/i.test(pub.status)
-    ? 'award'
-    : /accept|published|camera|to appear/i.test(pub.status)
-      ? 'accepted'
-      : /review|submitted|preprint/i.test(pub.status)
-        ? 'review'
-        : 'neutral'
-  : null;
+// "AI City @ ECCV 2026" reads as workshop @ conference; the plate shows the conference large.
+const [event, workshop] = pub.short.split(' @ ').reverse();
+const [, name, year] = event.match(/^(.*?)(?:\s+(\d{4}))?$/) ?? [, event];
+const published = pub.type === 'publication';
+const note = workshop ? `${workshop} Workshop` : published ? pub.track : pub.type === 'manuscript' ? pub.status : undefined;
 ---
 
-<article class="pub reveal">
-  {pub.image && (
-    <div class="pub-thumb-wrap">
-      <img class="pub-thumb" src={pub.image} alt={`Figure from: ${pub.title}`} loading="lazy" />
+<article class:list={['pub', 'reveal', { 'is-published': published }]}>
+  <div class="plate">
+    {note && <p class="plate-note">{note}</p>}
+    <p class="plate-name">{name}</p>
+    {year && <p class="plate-year">{year}</p>}
+    {published && pub.ranking && <p class="rank">CORE {pub.ranking}</p>}
+    {pub.outcome && <p class="award">{pub.outcome}</p>}
+  </div>
+  <div class="pub-body">
+  <h3>{pub.title}</h3>
+  <p class="pub-authors" set:html={formatAuthors(pub.authors, pub.equal)} />
+  {pub.venue !== pub.short && <p class="pub-venue"><em>{pub.venue}</em></p>}
+  {pub.role && (
+    <p class="pub-venue pub-role">
+      <span>{pub.role}</span>
+      {pub.equal && <span><sup>*</sup>Equal contribution</span>}
+    </p>
+  )}
+  {(links.length > 0 || pub.abstract || pub.bibtex) && (
+    <div class="pub-links">
+      {links.map(([kind, url]) => (
+        <a class="badge-link" href={url} target="_blank" rel="noopener">
+          <Icon name={linkMeta[kind]?.[0] ?? 'external'} size={13} />{linkMeta[kind]?.[1] ?? kind}
+        </a>
+      ))}
+      {pub.abstract && (
+        <details>
+          <summary class="badge-link">Abstract</summary>
+          <p class="panel">{pub.abstract}</p>
+        </details>
+      )}
+      {pub.bibtex && (
+        <details>
+          <summary class="badge-link">BibTeX</summary>
+          <div class="bibtex">
+            <button class="badge-link" type="button" data-copy>Copy BibTeX</button>
+            <pre><code>{pub.bibtex}</code></pre>
+          </div>
+        </details>
+      )}
     </div>
   )}
-  <div class="pub-body">
-    <div class="pub-meta">
-      <span class="pub-venue-badge">{pub.venue}</span>
-      {showVenueLabels && pub.ranking && <span class={`venue-label venue-label--${rankingKind}`}>{pub.ranking}</span>}
-      {showVenueLabels && pub.track && <span class="venue-label venue-label--track">{pub.track}</span>}
-      {pub.status && <span class={`pub-status pub-status--${statusKind}`}>{pub.status}</span>}
-      {showYear && <span class="pub-year">{pub.year}</span>}
-    </div>
-    <h3 class="pub-title">{pub.title}</h3>
-    <p class="pub-authors" set:html={formatAuthors(pub.authors)} />
-    {(pub.role || pub.outcome || pub.note) && <p class="pub-note">{[pub.role, pub.outcome, pub.note].filter(Boolean).join(' · ')}</p>}
-    {(links.length > 0 || pub.abstract) && (
-      <div class="pub-links">
-        {links.map(([kind, url]) => (
-          <a class="badge-link" href={url} target="_blank" rel="noopener">
-            <Icon name={linkIcons[kind] ?? 'external'} size={13} />
-            {linkLabels[kind] ?? kind[0].toUpperCase() + kind.slice(1)}
-          </a>
-        ))}
-        {pub.abstract && (
-          <details class="pub-abstract">
-            <summary class="badge-link">Abstract</summary>
-          </details>
-        )}
-      </div>
-    )}
-    {pub.abstract && <p class="pub-abstract-text" hidden>{pub.abstract}</p>}
   </div>
 </article>
 
 <style>
-  .pub {
-    display: flex;
-    gap: 1.4rem;
-    align-items: flex-start;
-    padding: 1.5rem 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .pub:last-child { border-bottom: none; }
-
-  .pub-thumb-wrap { flex: 0 0 172px; }
-  .pub-thumb {
-    width: 172px;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--bg-surface);
-    box-shadow: var(--shadow);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
-  }
-  .pub:hover .pub-thumb {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-hover);
-  }
-  .pub-body { flex: 1; min-width: 0; }
-
-  .pub-meta {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin-bottom: 0.4rem;
-  }
-  .pub-venue-badge {
-    font-size: 0.74rem;
-    font-weight: 620;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--accent);
-    background: var(--accent-soft);
-    border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
-    border-radius: 3px;
-    padding: 0.12rem 0.65rem;
-  }
-  .pub-year {
-    font-size: 0.82rem;
-    font-variant-numeric: tabular-nums;
-    color: var(--text-faint);
-    font-weight: 560;
-  }
-  .venue-label {
-    border: 1px solid var(--border-strong);
-    border-radius: 3px;
-    color: var(--text-muted);
-    font-size: .76rem;
-    font-weight: 640;
-    letter-spacing: .05em;
-    line-height: 1.25;
-    padding: .15rem .65rem;
-    text-transform: uppercase;
-  }
-  .venue-label--astar { background: #23734f; border-color: #23734f; color: #fff; font-weight: 760; }
-  .venue-label--a { background: #e4eef7; border-color: #8aafd0; color: #173f63; }
-  .venue-label--q1 { background: #315f4b; border-color: #315f4b; color: #fff; }
-  .venue-label--q2 { background: #e5f0ea; border-color: #94b7a2; color: #254a39; }
-  .venue-label--b, .venue-label--q3 { background: var(--bg-subtle); }
-  .venue-label--c, .venue-label--q4, .venue-label--unranked { opacity: .76; }
-  .venue-label--track { background: #f6ead2; border-color: #d5ae6d; color: #6b4913; font-weight: 680; letter-spacing: .025em; text-transform: none; }
-  :global(:root[data-theme='dark']) .venue-label--astar { background: #31835c; border-color: #31835c; color: #fff; }
-  :global(:root[data-theme='dark']) .venue-label--a { background: #18334c; border-color: #527da3; color: #b8d8f3; }
-  :global(:root[data-theme='dark']) .venue-label--q1 { background: #3e735b; border-color: #3e735b; }
-  :global(:root[data-theme='dark']) .venue-label--q2 { background: #1f3d30; border-color: #638f76; color: #b8dec5; }
-  :global(:root[data-theme='dark']) .venue-label--track { background: #3b2d18; border-color: #8e6b37; color: #ead29d; }
-  .pub-status {
-    font-size: 0.72rem;
-    font-weight: 640;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    border-radius: 3px;
-    padding: 0.12rem 0.6rem;
-    border: 1px solid transparent;
-  }
-  .pub-status--award {
-    color: #9a6a00;
-    background: rgba(196, 148, 0, 0.12);
-    border-color: rgba(196, 148, 0, 0.4);
-  }
-  .pub-status--accepted {
-    color: #1f7a4d;
-    background: rgba(31, 122, 77, 0.1);
-    border-color: rgba(31, 122, 77, 0.38);
-  }
-  :global(:root[data-theme='dark']) .pub-status--accepted {
-    color: #5bd39a;
-    background: rgba(91, 211, 154, 0.12);
-    border-color: rgba(91, 211, 154, 0.32);
-  }
-  .pub-status--review {
-    color: var(--text-muted);
-    background: var(--bg-subtle);
-    border-color: var(--border-strong);
-  }
-  .pub-status--neutral {
-    color: var(--text-muted);
-    background: var(--bg-subtle);
-    border-color: var(--border);
-  }
-  :global(:root[data-theme='dark']) .pub-status--award {
-    color: #f0c650;
-    background: rgba(240, 198, 80, 0.12);
-    border-color: rgba(240, 198, 80, 0.35);
-  }
-  .pub-title {
-    font-size: 1.16rem;
-    margin-bottom: 0.3rem;
-  }
-  .pub-authors {
-    font-size: 0.92rem;
-    color: var(--text-muted);
-  }
-  .pub-authors :global(strong) {
-    color: var(--text);
-    font-weight: 620;
-  }
-  .pub-authors :global(a) { color: inherit; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); }
-  .pub-authors :global(sup) { font-size: .7em; margin-left: 1px; }
-  .pub-note {
-    font-size: 0.84rem;
-    color: var(--accent);
-    font-weight: 550;
-    margin-top: 0.25rem;
-  }
-  .pub-links {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    flex-wrap: wrap;
-    margin-top: 0.65rem;
-  }
-  .pub-abstract summary {
-    cursor: pointer;
-    list-style: none;
-    user-select: none;
-  }
-  .pub-abstract summary::-webkit-details-marker { display: none; }
-  .pub-abstract-text {
-    margin-top: 0.6rem;
-    font-size: 0.92rem;
-    color: var(--text-muted);
-    padding: 0.7rem 1rem;
-    background: var(--bg-subtle);
-    border-radius: 10px;
-    border: 1px solid var(--border);
-  }
-
+  .pub { display: grid; grid-template-columns: 11rem minmax(0, 1fr); margin-bottom: 1.1rem; overflow: hidden; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 8px 24px -18px rgb(10 74 168 / 0.45); }
+  .pub-body { min-width: 0; padding: 1.35rem 1.5rem; }
+  .plate { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; padding: 1.25rem 0.8rem; background: var(--bg-subtle); border-right: 1px solid var(--border); color: var(--accent); text-align: center; }
+  .is-published .plate { background: linear-gradient(160deg, var(--hero-bg), var(--hero-mid)); border-right: 0; color: #fff; }
+  .plate-name { font: 700 1.7rem/1.15 var(--font-serif); letter-spacing: -0.02em; }
+  .plate-year { font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .plate-note { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  .rank, .award { border-radius: 999px; font-weight: 750; }
+  .rank { margin-top: 0.7rem; padding: 0.25rem 0.9rem; background: var(--rank-bg); color: var(--rank-text); font-size: 1rem; }
+  .award { margin-top: 0.7rem; padding: 0.3rem 0.7rem; border-radius: 10px; background: var(--award-bg); color: var(--award-text); font-size: 0.78rem; line-height: 1.35; }
   @media (max-width: 640px) {
-    .pub { flex-direction: column; gap: 0.9rem; }
-    .pub-thumb-wrap { flex: none; }
-    .pub-thumb { width: 100%; max-width: 320px; }
+    .pub { grid-template-columns: 1fr; }
+    .plate { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-items: baseline; gap: 0.35rem 0.6rem; padding: 0.9rem 1.1rem; text-align: left; border-right: 0; }
+    .plate-note { flex-basis: 100%; }
+    .plate-name { font-size: 1.4rem; }
+    .rank, .award { margin-top: 0; }
+    .pub-body { padding: 1.1rem; }
   }
+  h3 { max-width: 52rem; font-size: 1.18rem; line-height: 1.35; margin-bottom: 0.35rem; }
+  .pub-authors { color: var(--text-muted); font-size: 0.93rem; }
+  .pub-authors :global(strong) { padding: 0 0.2em; border-radius: 3px; background: var(--highlight-soft); color: var(--text); font-weight: 650; }
+  .pub-authors :global(sup), .pub-role sup { margin-left: 1px; font-size: 0.85em; line-height: 0; font-weight: 700; color: var(--accent); }
+  .pub-role { display: flex; flex-wrap: wrap; column-gap: 0.9rem; }
+  .pub-role span { white-space: nowrap; }
+  .pub-venue { margin-top: 0.2rem; color: var(--text-faint); font-size: 0.87rem; }
+  .pub-links { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.45rem; margin-top: 0.8rem; }
+  details[open] { flex-basis: 100%; }
+  summary { list-style: none; user-select: none; }
+  summary::-webkit-details-marker { display: none; }
+  details[open] > summary { color: var(--accent); border-color: var(--accent); }
+  .panel, .bibtex { margin-top: 0.6rem; }
+  .panel { max-width: var(--measure); padding: 0.9rem 1.1rem; background: var(--bg-subtle); border-radius: 8px; color: var(--text-muted); font-size: 0.92rem; }
+  .bibtex pre { margin-top: 0.5rem; }
 </style>
 
 <script>
-  // Toggle abstract visibility from the "Abstract" badge
-  document.querySelectorAll('.pub-abstract').forEach((details) => {
-    details.addEventListener('toggle', () => {
-      const pub = details.closest('.pub');
-      const text = pub?.querySelector('.pub-abstract-text');
-      if (text) (text as HTMLElement).hidden = !(details as HTMLDetailsElement).open;
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const code = button.parentElement?.querySelector('code')?.textContent ?? '';
+      try {
+        await navigator.clipboard.writeText(code);
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Copy failed, select the text below';
+      }
+      setTimeout(() => (button.textContent = 'Copy BibTeX'), 2000);
     });
   });
 </script>
