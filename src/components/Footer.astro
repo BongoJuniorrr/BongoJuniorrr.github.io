@@ -1,24 +1,11 @@
 ---
 import site from '../data/site.json';
+import profile from '../data/profile.json';
 ---
 
-<footer class="footer">
-  <p class="muted">{site.footer_text}</p>
-  <a class="back-to-top" href="#top" aria-label="Back to top">Top ↑</a>
+<footer>
+  <div class="wrap">
+    <span>{site.footer_text} · {profile.affiliation}</span>
+    <span>{profile.location} · UTC+7 · <a href="#top">Top ↑</a></span>
+  </div>
 </footer>
-
-<style>
-  .footer {
-    margin-top: 2rem;
-    padding: 1.8rem 0 2.4rem;
-    border-top: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    flex-wrap: wrap;
-    font-size: 0.83rem;
-  }
-  .back-to-top { color: var(--text-muted); font-weight: 540; text-decoration: none; }
-  .back-to-top:hover { color: var(--accent); }
-</style>

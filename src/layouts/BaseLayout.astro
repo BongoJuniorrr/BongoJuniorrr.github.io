@@ -18,38 +18,12 @@ const { title, description } = Astro.props;
   </head>
   <body id="top">
     <a class="skip-link" href="#main">Skip to content</a>
+    <canvas id="stars" aria-hidden="true"></canvas>
     <Header />
     <main id="main"><slot /></main>
     <Footer />
-
     <script>
-      document.querySelectorAll('[data-theme-toggle]').forEach((button) =>
-        button.addEventListener('click', () => {
-          const root = document.documentElement;
-          const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-          root.dataset.theme = next;
-          localStorage.setItem('theme', next);
-        })
-      );
-
-      // Reveal elements that start below the fold; anything already visible stays put.
-      if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const observer = new IntersectionObserver((entries) => {
-          entries
-            .filter((entry) => entry.isIntersecting)
-            .forEach((entry, index) => {
-              const element = entry.target as HTMLElement;
-              element.style.setProperty('--delay', `${Math.min(index, 4) * 70}ms`);
-              element.classList.remove('is-waiting');
-              observer.unobserve(element);
-            });
-        });
-        document.querySelectorAll('.reveal').forEach((element) => {
-          if (element.getBoundingClientRect().top < window.innerHeight) return;
-          element.classList.add('is-waiting');
-          observer.observe(element);
-        });
-      }
+      import '../scripts/space.js';
     </script>
   </body>
 </html>

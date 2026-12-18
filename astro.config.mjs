@@ -6,4 +6,9 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://thvphuong.id.vn',
   integrations: [sitemap()],
+  // Old URLs from the previous design keep working.
+  redirects: {
+    '/about': '/#about',
+    '/services': '/experience/#service',
+  },
 });

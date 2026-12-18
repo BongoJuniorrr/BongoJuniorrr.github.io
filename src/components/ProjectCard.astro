@@ -4,100 +4,26 @@ import Icon from './Icon.astro';
 interface Props {
   project: {
     name: string;
+    subtitle: string;
     description: string;
     tags?: string[];
-    links?: { github?: string; demo?: string };
+    highlights?: string[];
+    links?: Record<string, string>;
   };
 }
 const { project } = Astro.props;
+const links = Object.entries(project.links ?? {}).filter(([, url]) => url);
+const meta: Record<string, [string, string]> = { github: ['github', 'GitHub'], demo: ['external', 'Demo'], paper: ['pdf', 'Paper'] };
 ---
 
-<article class="project reveal">
-  <div class="project-head">
-    <span class="project-glyph"><Icon name="code" size={17} /></span>
-    <div class="project-head-links">
-      {project.links?.github && (
-        <a href={project.links.github} target="_blank" rel="noopener" aria-label={`${project.name} on GitHub`} title="Source code">
-          <Icon name="github" size={17} />
-        </a>
-      )}
-      {project.links?.demo && (
-        <a href={project.links.demo} target="_blank" rel="noopener" aria-label={`${project.name} demo`} title="Live demo">
-          <Icon name="external" size={17} />
-        </a>
-      )}
-    </div>
-  </div>
-  <h3 class="project-name">{project.name}</h3>
-  <p class="project-desc">{project.description}</p>
-  {project.tags && project.tags.length > 0 && (
-    <div class="project-tags">
-      {project.tags.map((t) => <span class="project-tag">{t}</span>)}
+<div class="card reveal">
+  <h3>{project.name}<span>{project.subtitle}</span></h3>
+  <p>{project.description}</p>
+  {project.highlights && project.highlights.length > 0 && <ul class="hl">{project.highlights.map((h) => <li>{h}</li>)}</ul>}
+  {project.tags && project.tags.length > 0 && <div class="tags">{project.tags.map((t) => <span>{t}</span>)}</div>}
+  {links.length > 0 && (
+    <div class="links">
+      {links.map(([kind, url]) => <a class="lb" href={url} target="_blank" rel="noopener"><Icon name={meta[kind]?.[0] ?? 'external'} size={15} />{meta[kind]?.[1] ?? kind}</a>)}
     </div>
   )}
-</article>
-
-<style>
-  .project {
-    display: flex;
-    flex-direction: column;
-    gap: 0.55rem;
-    padding: 1.4rem;
-    background: var(--bg-surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-  }
-  .project-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 0.15rem;
-  }
-  .project-glyph {
-    display: grid;
-    place-items: center;
-    width: 2.2rem;
-    height: 2.2rem;
-    border-radius: 10px;
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-  .project-head-links {
-    display: flex;
-    gap: 0.65rem;
-  }
-  .project-head-links a {
-    color: var(--text-faint);
-    line-height: 0;
-    transition: color 0.15s ease;
-  }
-  .project-head-links a:hover { color: var(--accent); }
-
-  .project-name {
-    font-size: 1.14rem;
-  }
-  .project-desc {
-    font-size: 0.91rem;
-    color: var(--text-muted);
-    flex: 1;
-  }
-  .project-tags {
-    display: flex;
-    gap: 0.35rem 0.55rem;
-    flex-wrap: wrap;
-    margin-top: 0.2rem;
-    padding-top: 0.7rem;
-    border-top: 1px dashed var(--border);
-  }
-  .project-tag {
-    font-size: 0.76rem;
-    font-weight: 550;
-    color: var(--text-faint);
-    letter-spacing: 0.02em;
-  }
-  .project-tag::before {
-    content: '#';
-    color: var(--accent);
-    opacity: 0.7;
-  }
-</style>
+</div>

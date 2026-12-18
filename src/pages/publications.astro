@@ -1,76 +1,43 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import SectionHead from '../components/SectionHead.astro';
 import PublicationItem from '../components/PublicationItem.astro';
 import publications from '../data/publications.json';
 
+const sorted = [...publications].sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
 const groups = [
-  { type: 'publication', title: 'Publications', filter: 'Published', intro: '' },
-  { type: 'preprint', title: 'Preprints', filter: 'Preprints', intro: 'Public preprints that have not been peer reviewed.' },
-  { type: 'manuscript', title: 'Manuscripts', filter: 'Under review', intro: 'These works are under review and are not accepted publications.' },
-].map((group) => ({ ...group, items: publications.filter((pub) => pub.type === group.type) }));
+  { id: 'conference', title: 'Conference papers', cats: ['conference'] },
+  { id: 'workshop', title: 'Workshop papers', cats: ['workshop'] },
+  { id: 'journal', title: 'Journal manuscripts', cats: ['journal'] },
+  { id: 'preprint', title: 'Manuscripts & preprints', cats: ['manuscript', 'preprint'] },
+]
+  .map((g) => ({ ...g, items: sorted.filter((p) => g.cats.includes(p.category)) }))
+  .filter((g) => g.items.length > 0);
+const filters = [
+  ['all', 'All'],
+  ['published', 'Published'],
+  ['review', 'Under review'],
+  ['conference', 'Conference'],
+  ['workshop', 'Workshop'],
+  ['journal', 'Journal'],
+  ['preprint', 'Preprints'],
+];
 ---
 
-<BaseLayout title="Publications" description="Academic publications and research contributions.">
-  <div class="page">
-    <header class="page-header">
-      <h1>Publications</h1>
-      <p class="lede">Accepted and published research, followed separately by preprints and work currently under review.</p>
-    </header>
-
-    <div class="filters" role="group" aria-label="Filter by status" data-filters hidden>
-      <button type="button" data-filter="all" aria-pressed="true">All <span>{publications.length}</span></button>
-      {groups.map((group) => <button type="button" data-filter={group.type} aria-pressed="false">{group.filter} <span>{group.items.length}</span></button>)}
+<BaseLayout title="Publications" description="Academic publications, manuscripts and preprints of Phuong Huu Vu Tran.">
+  <div class="page-head wrap">
+    <p class="kicker">Publications</p>
+    <h1>All publications</h1>
+    <p>Venue rank: <b>CORE</b> for conferences, <b>Scopus (SJR)</b> quartile for journals. Workshops are unranked.</p>
+  </div>
+  <div class="wrap" style="padding-bottom:6rem">
+    <div class="filters" role="group" aria-label="Filter publications">
+      {filters.map(([id, label], i) => <button type="button" data-f={id} class={i === 0 ? 'on' : ''} aria-pressed={i === 0 ? 'true' : 'false'}>{label}</button>)}
     </div>
-
-    {groups.map((group) => (
-      <section class="group" data-group={group.type}>
-        <SectionHead title={group.title} />
-        {group.intro && <p class="muted intro">{group.intro}</p>}
-        {group.items.map((pub) => <PublicationItem pub={pub} />)}
-      </section>
+    {groups.map((g) => (
+      <>
+        <p class="group-title">{g.title}</p>
+        {g.items.map((pub) => <PublicationItem pub={pub} />)}
+      </>
     ))}
   </div>
 </BaseLayout>
-
-<style>
-  .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2.5rem; }
-  .filters[hidden] { display: none; }
-  .filters button { min-height: 2.4rem; padding: 0.3rem 1rem; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--bg-surface); color: var(--text-muted); font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 120ms var(--ease-out); }
-  .filters button:active { transform: scale(0.97); }
-  .filters button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--bg-surface); }
-  .filters span { margin-left: 0.35rem; opacity: 0.75; font-variant-numeric: tabular-nums; }
-  .group { margin-bottom: 3.5rem; }
-  .group :global(.section-head) { margin-bottom: 0.4rem; }
-  .intro { font-size: 0.94rem; }
-</style>
-
-<script>
-  const bar = document.querySelector<HTMLElement>('[data-filters]');
-  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
-  const sections = document.querySelectorAll<HTMLElement>('[data-group]');
-
-  // The choice is kept in the URL so a filtered view can be shared.
-  const show = (type: string) => {
-    if (!buttons.some((button) => button.dataset.filter === type)) type = 'all';
-    buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.filter === type)));
-    sections.forEach((section) => (section.hidden = type !== 'all' && section.dataset.group !== type));
-    const url = new URL(location.href);
-    if (type === 'all') url.searchParams.delete('show');
-    else url.searchParams.set('show', type);
-    history.replaceState(history.state, '', url);
-  };
-
-  if (bar) {
-    bar.hidden = false;
-    buttons.forEach((button) =>
-      button.addEventListener('click', () => {
-        const update = () => show(button.dataset.filter ?? 'all');
-        const animate = document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (animate) document.startViewTransition(update);
-        else update();
-      })
-    );
-    show(new URL(location.href).searchParams.get('show') ?? 'all');
-  }
-</script>

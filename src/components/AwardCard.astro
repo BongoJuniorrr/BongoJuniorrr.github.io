@@ -1,0 +1,13 @@
+---
+interface Props {
+  award: { year: string; title: string; organization: string; description?: string };
+}
+const { award } = Astro.props;
+---
+
+<div class="card reveal">
+  <span class="no">{award.year}</span>
+  <h3>{award.title}</h3>
+  <p>{award.organization}</p>
+  {award.description && <p>{award.description}</p>}
+</div>

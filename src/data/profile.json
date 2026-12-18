@@ -10,6 +10,13 @@
   "cv": "",
   "email": "10425032@student.vgu.edu.vn",
   "short_bio": "I research reliable AI through multimodal retrieval, evidence verification, and neuro-symbolic reasoning.",
+  "hero": {
+    "lead": "Making AI",
+    "words": ["trustworthy", "verifiable", "grounded", "reliable", "certifiable"],
+    "tail": "across the universe of evidence.",
+    "philosophy_title": "Evidence goes in. Certified claims come out.",
+    "philosophy_text": "Models are brilliant, and sometimes confidently wrong. My work builds the retrieval, verification and calibration layers that decide what a model is allowed to claim."
+  },
   "bio": [
     "I am a <b>Computer Science undergraduate</b> at <i>Vietnamese-German University</i> researching reliable AI. My work connects multimodal retrieval, evidence verification, and neuro-symbolic reasoning, with a common focus on making model outputs more trustworthy under noisy evidence and evolving knowledge.",
     "I have worked with <b>PAMI Lab</b>, <b>RAISE Lab</b>, <b>Dream AI Lab</b>, and <b>Transformers Lab</b> on multimodal retrieval, reliable RAG, and legal-document RAG. I have contributed to peer-reviewed work at ICDM 2026, ArgMining/ACL 2026, and the AI City Challenge Workshop at ECCV 2026.",

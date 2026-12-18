@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AwardCard from '../components/AwardCard.astro';
+import awards from '../data/awards.json';
+---
+
+<BaseLayout title="Awards" description="Honors and competition results of Phuong Huu Vu Tran.">
+  <div class="page-head wrap">
+    <p class="kicker">Honors &amp; awards</p>
+    <h1>All awards</h1>
+    <p>Competition results and prizes.</p>
+  </div>
+  <div class="wrap" style="padding-bottom:6rem">
+    <div class="grid3">{awards.map((a) => <AwardCard award={a} />)}</div>
+  </div>
+</BaseLayout>

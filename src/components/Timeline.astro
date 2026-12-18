@@ -1,0 +1,41 @@
+---
+import { formatDate } from '../lib/utils';
+
+interface Props {
+  items: Array<{
+    role: string;
+    organization: string;
+    lab_url?: string;
+    institution?: string;
+    start: string;
+    end: string | null;
+    supervisors?: Array<{ name: string; homepage?: string; scholar?: string }>;
+    bullets?: string[];
+  }>;
+  /** Show supervisors and bullet points (used on the full experience page). */
+  full?: boolean;
+}
+const { items, full = false } = Astro.props;
+const range = (e: { start: string; end: string | null }) =>
+  e.end ? (e.end === e.start ? formatDate(e.start) : `${formatDate(e.start)} - ${formatDate(e.end)}`) : `${formatDate(e.start)} - Present`;
+---
+
+<ul class="tl">
+  {items.map((e) => (
+    <li>
+      <span class="when">{range(e)}</span>
+      <h4>{e.role} · {e.lab_url ? <a href={e.lab_url} target="_blank" rel="noopener">{e.organization}</a> : e.organization}</h4>
+      <div class="org">
+        {e.institution}
+        {full && (e.supervisors ?? []).length > 0 && (
+          <>
+            {e.institution ? ' · ' : ''}Supervisor: {e.supervisors!.map((s, i) => (
+              <>{i > 0 && ', '}{(s.homepage || s.scholar) ? <a href={s.homepage || s.scholar} target="_blank" rel="noopener">{s.name}</a> : s.name}</>
+            ))}
+          </>
+        )}
+      </div>
+      {full && (e.bullets ?? []).length > 0 && <ul>{e.bullets!.map((b) => <li>{b}</li>)}</ul>}
+    </li>
+  ))}
+</ul>

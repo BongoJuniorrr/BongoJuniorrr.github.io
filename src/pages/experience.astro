@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Timeline from '../components/Timeline.astro';
+import experience from '../data/experience.json';
+import education from '../data/education.json';
+import services from '../data/services.json';
+import skills from '../data/skills.json';
+
+const items = [...experience].sort((a, b) => b.start.localeCompare(a.start));
+---
+
+<BaseLayout title="Experience" description="Research experience, education, skills and academic service of Phuong Huu Vu Tran.">
+  <div class="page-head wrap">
+    <p class="kicker">Experience</p>
+    <h1>Experience, education &amp; service</h1>
+    <p>Research roles, education, technical skills and academic service.</p>
+  </div>
+  <div class="wrap" style="padding-bottom:6rem">
+    <div class="cols">
+      <div>
+        <p class="kicker">Research experience</p>
+        <Timeline items={items} full />
+      </div>
+      <div>
+        <p class="kicker">Education</p>
+        <ul class="tl">
+          {education.map((e) => (
+            <li><span class="when">{e.years}</span><h4>{e.degree}</h4><div class="org">{e.school}</div><ul>{e.details.map((d) => <li>{d}</li>)}</ul></li>
+          ))}
+        </ul>
+        <p class="kicker" id="service" style="margin-top:1.5rem">Academic service</p>
+        <ul class="tl">
+          {services.map((s) => (
+            <li>
+              <span class="when">{s.year}</span><h4><a href={s.url} target="_blank" rel="noopener">{s.role} · {s.acronym} {s.year}</a></h4>
+              <div class="org">{s.venue}{s.track && ` · ${s.track}`} · <a href={s.ranking_url} target="_blank" rel="noopener">{s.ranking_source} {s.ranking}</a></div>
+            </li>
+          ))}
+        </ul>
+        <p class="kicker" style="margin-top:1.5rem">Skills</p>
+        {skills.skill_groups.map((g) => (
+          <>
+            <p style="color:var(--muted);margin-top:.8rem;font-size:.9rem">{g.category}</p>
+            <div class="tags">{g.items.map((i) => <span>{i}</span>)}</div>
+          </>
+        ))}
+      </div>
+    </div>
+  </div>
+</BaseLayout>

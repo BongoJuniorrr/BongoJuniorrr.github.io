@@ -1,7 +1,6 @@
 ---
-import '@fontsource-variable/inter';
-import '@fontsource-variable/lora';
-import '@fontsource-variable/lora/wght-italic.css';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
 import '../styles/global.css';
 import site from '../data/site.json';
 import profile from '../data/profile.json';
@@ -12,7 +11,7 @@ interface Props {
 }
 
 const { title, description = site.description } = Astro.props;
-const pageTitle = title ? `${title} - ${site.title}` : `${site.title} - ${profile.tagline}`;
+const pageTitle = title ? `${title} - ${site.title}` : `${site.title} - ${profile.role}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(site.og_image, Astro.site);
 
@@ -23,7 +22,7 @@ const jsonLd = {
   jobTitle: profile.tagline,
   description: site.description,
   url: site.url,
-  image: new URL('/images/avatar.png', Astro.site).href,
+  image: ogImage.href,
   affiliation: { '@type': 'CollegeOrUniversity', name: profile.affiliation },
   sameAs: profile.social.filter((s) => s.platform !== 'email').map((s) => s.url),
 };
@@ -32,16 +31,16 @@ const jsonLd = {
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="generator" content={Astro.generator} />
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#eaf3fd" />
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a162a" />
+<meta name="theme-color" content="#05070d" />
+<meta name="color-scheme" content="dark" />
 
 <title>{pageTitle}</title>
 <meta name="description" content={description} />
 <meta name="keywords" content={site.keywords} />
 <meta name="author" content={profile.name} />
 <link rel="canonical" href={canonical} />
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<link rel="apple-touch-icon" href="/images/avatar-transparent.png" />
+<link rel="icon" href="/favicon.png" type="image/png" />
+<link rel="apple-touch-icon" href="/favicon.png" />
 <link rel="sitemap" href="/sitemap-index.xml" />
 
 <meta property="og:type" content="website" />
@@ -50,23 +49,13 @@ const jsonLd = {
 <meta property="og:url" content={canonical} />
 <meta property="og:site_name" content={site.title} />
 <meta property="og:image" content={ogImage} />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
 
-<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:card" content="summary" />
 <meta name="twitter:title" content={pageTitle} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImage} />
 
 <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
-<!-- Set theme before paint to avoid flash of wrong theme -->
-<script is:inline>
-  (function () {
-    var theme = localStorage.getItem('theme');
-    if (!theme) {
-      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-    document.documentElement.dataset.theme = theme;
-  })();
-</script>
+<!-- Marks that JavaScript is available so reveal animations never hide content without it. -->
+<script is:inline>document.documentElement.classList.add('js');</script>

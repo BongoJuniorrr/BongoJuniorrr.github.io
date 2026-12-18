@@ -10,126 +10,85 @@ interface Props {
     equal?: number;
     venue: string;
     short: string;
+    category: string;
+    badge?: string;
     type: string;
     status: string;
     role?: string;
     outcome?: string;
-    ranking?: string;
     track?: string;
+    /** Title and authors are hidden until the venue de-anonymizes the paper. */
+    withheld?: boolean;
     links?: Record<string, string>;
+    summary?: string;
     abstract?: string;
     bibtex?: string;
   };
 }
 const { pub } = Astro.props;
 
+// Real NASA/ESA imagery (public domain), one per kind of venue.
+const photos: Record<string, { src: string; alt: string; pos: string; zoom?: number }> = {
+  conference: { src: '/images/space/pillars.jpg', alt: 'Pillars of Creation in the Eagle Nebula', pos: '45% 38%', zoom: 1.1 },
+  workshop: { src: '/images/space/m82.jpg', alt: 'The Cigar Galaxy M82', pos: '52% 45%', zoom: 1.05 },
+  journal: { src: '/images/space/m51.jpg', alt: 'The Whirlpool Galaxy M51', pos: '36% 50%' },
+  manuscript: { src: '/images/space/udf.jpg', alt: 'The Hubble Ultra Deep Field', pos: '50% 50%' },
+  preprint: { src: '/images/space/udf.jpg', alt: 'The Hubble Ultra Deep Field', pos: '50% 50%' },
+};
+const photo = photos[pub.category] ?? photos.preprint;
+
 const linkMeta: Record<string, [icon: string, label: string]> = {
-  paper: ['pdf', 'Paper'],
+  paper: ['pdf', 'PDF'],
   pdf: ['pdf', 'PDF'],
   arxiv: ['arxiv', 'arXiv'],
   anthology: ['book', 'ACL Anthology'],
   page: ['external', 'Details'],
+  code: ['code', 'Code'],
 };
-const links = Object.entries(pub.links ?? {}).filter(([, url]) => url);
-// "AI City @ ECCV 2026" reads as workshop @ conference; the plate shows the conference large.
-const [event, workshop] = pub.short.split(' @ ').reverse();
-const [, name, year] = event.match(/^(.*?)(?:\s+(\d{4}))?$/) ?? [, event];
-const published = pub.type === 'publication';
-const note = workshop ? `${workshop} Workshop` : published ? pub.track : pub.type === 'manuscript' ? pub.status : undefined;
+const links = pub.withheld ? [] : Object.entries(pub.links ?? {}).filter(([, url]) => url);
+const accepted = /accepted|published|champion/i.test(pub.status);
+const review = /review/i.test(pub.status);
+const badgeClass = pub.badge === 'A*' ? 'astar' : pub.badge === 'Workshop' ? 'ws' : /^Q\d/.test(pub.badge ?? '') ? 'q' : 'plain';
+const data = [review ? 'review' : accepted ? 'published' : 'preprint', pub.category === 'manuscript' ? 'preprint' : pub.category].join(' ');
 ---
 
-<article class:list={['pub', 'reveal', { 'is-published': published }]}>
-  <div class="plate">
-    {note && <p class="plate-note">{note}</p>}
-    <p class="plate-name">{name}</p>
-    {year && <p class="plate-year">{year}</p>}
-    {published && pub.ranking && <p class="rank">CORE {pub.ranking}</p>}
-    {pub.outcome && <p class="award">{pub.outcome}</p>}
+<article class:list={['pub', 'reveal', { anon: pub.withheld }]} data-k={data}>
+  <div class:list={['logo', { glow: pub.badge === 'A*' }]}>
+    <img src={photo.src} alt={photo.alt} width="96" height="96" loading="lazy" style={`object-position:${photo.pos};${photo.zoom ? `transform:scale(${photo.zoom})` : ''}`} />
   </div>
-  <div class="pub-body">
-  <h3>{pub.title}</h3>
-  <p class="pub-authors" set:html={formatAuthors(pub.authors, pub.equal)} />
-  {pub.venue !== pub.short && <p class="pub-venue"><em>{pub.venue}</em></p>}
-  {pub.role && (
-    <p class="pub-venue pub-role">
-      <span>{pub.role}</span>
-      {pub.equal && <span><sup>*</sup>Equal contribution</span>}
-    </p>
-  )}
-  {(links.length > 0 || pub.abstract || pub.bibtex) && (
-    <div class="pub-links">
-      {links.map(([kind, url]) => (
-        <a class="badge-link" href={url} target="_blank" rel="noopener">
-          <Icon name={linkMeta[kind]?.[0] ?? 'external'} size={13} />{linkMeta[kind]?.[1] ?? kind}
-        </a>
-      ))}
-      {pub.abstract && (
-        <details>
-          <summary class="badge-link">Abstract</summary>
-          <p class="panel">{pub.abstract}</p>
-        </details>
-      )}
-      {pub.bibtex && (
-        <details>
-          <summary class="badge-link">BibTeX</summary>
-          <div class="bibtex">
-            <button class="badge-link" type="button" data-copy>Copy BibTeX</button>
-            <pre><code>{pub.bibtex}</code></pre>
-          </div>
-        </details>
-      )}
+  <div>
+    <div class="p-top">
+      <span class:list={['tag', { ok: accepted }]}>{pub.status}</span>
+      {pub.role && <span class="tag role">{pub.role}</span>}
+      {pub.badge && <span class={`tag badge ${badgeClass}`}>{pub.badge}</span>}
+      {pub.outcome && <span class="tag award">{pub.outcome}</span>}
     </div>
-  )}
+    <h3>{pub.withheld ? 'Title withheld until OpenReview de-anonymizes' : pub.title}</h3>
+    <p class="venue">{pub.short}{pub.category === 'conference' && !pub.withheld && pub.venue !== pub.short && <span> · {pub.venue}</span>}</p>
+    <p class="authors" set:html={pub.withheld ? 'Author list withheld until OpenReview de-anonymizes ICLR 2027 papers.' : formatAuthors(pub.authors, pub.equal)} />
+    {pub.equal && !pub.withheld && <p class="eq"><sup>*</sup>Equal contribution</p>}
+    {!pub.withheld && pub.summary && <p class="sum">{pub.summary}</p>}
+    {(links.length > 0 || (!pub.withheld && (pub.abstract || pub.bibtex))) && (
+      <div class="links">
+        {links.map(([kind, url]) => (
+          <a class="lb" href={url} target="_blank" rel="noopener"><Icon name={linkMeta[kind]?.[0] ?? 'external'} size={15} />{linkMeta[kind]?.[1] ?? kind}</a>
+        ))}
+        {!pub.withheld && pub.abstract && (
+          <details>
+            <summary class="lb"><Icon name="book" size={15} />Abstract</summary>
+            <p class="panel">{pub.abstract}</p>
+          </details>
+        )}
+        {!pub.withheld && pub.bibtex && (
+          <details>
+            <summary class="lb"><Icon name="code" size={15} />BibTeX</summary>
+            <div class="bibtex">
+              <button class="lb" type="button" data-copy>Copy BibTeX</button>
+              <pre><code>{pub.bibtex}</code></pre>
+            </div>
+          </details>
+        )}
+      </div>
+    )}
   </div>
 </article>
-
-<style>
-  .pub { display: grid; grid-template-columns: 11rem minmax(0, 1fr); margin-bottom: 1.1rem; overflow: hidden; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 8px 24px -18px rgb(10 74 168 / 0.45); }
-  .pub-body { min-width: 0; padding: 1.35rem 1.5rem; }
-  .plate { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; padding: 1.25rem 0.8rem; background: var(--bg-subtle); border-right: 1px solid var(--border); color: var(--accent); text-align: center; }
-  .is-published .plate { background: linear-gradient(160deg, var(--hero-bg), var(--hero-mid)); border-right: 0; color: #fff; }
-  .plate-name { font: 700 1.7rem/1.15 var(--font-serif); letter-spacing: -0.02em; }
-  .plate-year { font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .plate-note { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-  .rank, .award { border-radius: 999px; font-weight: 750; }
-  .rank { margin-top: 0.7rem; padding: 0.25rem 0.9rem; background: var(--rank-bg); color: var(--rank-text); font-size: 1rem; }
-  .award { margin-top: 0.7rem; padding: 0.3rem 0.7rem; border-radius: 10px; background: var(--award-bg); color: var(--award-text); font-size: 0.78rem; line-height: 1.35; }
-  @media (max-width: 640px) {
-    .pub { grid-template-columns: 1fr; }
-    .plate { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-items: baseline; gap: 0.35rem 0.6rem; padding: 0.9rem 1.1rem; text-align: left; border-right: 0; }
-    .plate-note { flex-basis: 100%; }
-    .plate-name { font-size: 1.4rem; }
-    .rank, .award { margin-top: 0; }
-    .pub-body { padding: 1.1rem; }
-  }
-  h3 { max-width: 52rem; font-size: 1.18rem; line-height: 1.35; margin-bottom: 0.35rem; }
-  .pub-authors { color: var(--text-muted); font-size: 0.93rem; }
-  .pub-authors :global(strong) { padding: 0 0.2em; border-radius: 3px; background: var(--highlight-soft); color: var(--text); font-weight: 650; }
-  .pub-authors :global(sup), .pub-role sup { margin-left: 1px; font-size: 0.85em; line-height: 0; font-weight: 700; color: var(--accent); }
-  .pub-role { display: flex; flex-wrap: wrap; column-gap: 0.9rem; }
-  .pub-role span { white-space: nowrap; }
-  .pub-venue { margin-top: 0.2rem; color: var(--text-faint); font-size: 0.87rem; }
-  .pub-links { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.45rem; margin-top: 0.8rem; }
-  details[open] { flex-basis: 100%; }
-  summary { list-style: none; user-select: none; }
-  summary::-webkit-details-marker { display: none; }
-  details[open] > summary { color: var(--accent); border-color: var(--accent); }
-  .panel, .bibtex { margin-top: 0.6rem; }
-  .panel { max-width: var(--measure); padding: 0.9rem 1.1rem; background: var(--bg-subtle); border-radius: 8px; color: var(--text-muted); font-size: 0.92rem; }
-  .bibtex pre { margin-top: 0.5rem; }
-</style>
-
-<script>
-  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
-    button.addEventListener('click', async () => {
-      const code = button.parentElement?.querySelector('code')?.textContent ?? '';
-      try {
-        await navigator.clipboard.writeText(code);
-        button.textContent = 'Copied';
-      } catch {
-        button.textContent = 'Copy failed, select the text below';
-      }
-      setTimeout(() => (button.textContent = 'Copy BibTeX'), 2000);
-    });
-  });
-</script>
