@@ -85,7 +85,7 @@ const lead = profile.short_bio.replace('neuro-symbolic', 'neuro\u2011symbolic');
 
   <section class="s alt" id="research"><div class="wrap">
     <p class="kicker reveal">03 · Research interests</p>
-    <h2 class="t reveal">Three fields, <em>one goal</em>: reliability.</h2>
+    <h2 class="t reveal">Three fields, <em>one goal</em>: <span class="flow">reliability</span>.</h2>
     <div class="grid3">
       {research.pillars.map((pillar, i) => (
         <div class="card reveal">
@@ -112,7 +112,7 @@ const lead = profile.short_bio.replace('neuro-symbolic', 'neuro\u2011symbolic');
     </div>
     <div class="bh-text wrap reveal">
       <p class="kicker" style="justify-content:center">Research philosophy</p>
-      <h2>{hero.philosophy_title}</h2>
+      <h2>{hero.philosophy_title.split(/(?<=\.)\s+/).map((line, i) => <span class={i ? 'flow' : undefined}>{line}</span>)}</h2>
       <p>{hero.philosophy_text}</p>
     </div>
   </section>
